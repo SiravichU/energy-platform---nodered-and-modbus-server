@@ -1,0 +1,31 @@
+services:
+  nodered:
+    image: nodered/node-red:latest
+    container_name: nodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./nodered-data:/data
+    environment:
+      - TZ=Asia/Bangkok
+    networks:
+      - iot-net
+    depends_on:
+      - modbus-sim
+
+  modbus-sim:
+    image: oitc/modbus-server:latest
+    container_name: modbus-sim
+    restart: unless-stopped
+    ports:
+      - "5020:5020"
+    volumes:
+      - ./modbus-config/server_config.json:/server_config.json:ro
+    command: ["-f", "/server_config.json"]
+    networks:
+      - iot-net
+
+networks:
+  iot-net:
+    driver: bridge

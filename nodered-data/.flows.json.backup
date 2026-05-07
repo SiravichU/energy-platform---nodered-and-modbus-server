@@ -1,0 +1,3465 @@
+[
+    {
+        "id": "5934aa8c809abdf3",
+        "type": "tab",
+        "label": "Modbus-read",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "eb7a4127d421b771",
+        "type": "tab",
+        "label": "Modbus-write",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "424c695ca379fe64",
+        "type": "modbus-client",
+        "name": "",
+        "clienttype": "tcp",
+        "bufferCommands": true,
+        "stateLogEnabled": false,
+        "queueLogEnabled": false,
+        "failureLogEnabled": true,
+        "tcpHost": "modbus-sim",
+        "tcpPort": "5020",
+        "tcpType": "DEFAULT",
+        "serialPort": "/dev/ttyUSB",
+        "serialType": "RTU-BUFFERD",
+        "serialBaudrate": 9600,
+        "serialDatabits": 8,
+        "serialStopbits": 1,
+        "serialParity": "none",
+        "serialConnectionDelay": 100,
+        "serialAsciiResponseStartDelimiter": "0x3A",
+        "unit_id": 1,
+        "commandDelay": 1,
+        "clientTimeout": 1000,
+        "reconnectOnTimeout": true,
+        "reconnectTimeout": 2000,
+        "parallelUnitIdsAllowed": true,
+        "showErrors": false,
+        "showWarnings": true,
+        "showLogs": true
+    },
+    {
+        "id": "7f5180c78ecc5dca",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "12345",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "99",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 120,
+        "wires": [
+            [
+                "73e7e2be07dc9f6e"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "11229fe63d5871d8",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Datatype (int16)",
+        "func": "let value = msg.payload[0];\nlet signed;\n\n// int16 sign fix\nif (value > 32767) {\n    signed = value - 65536;\n} else {\n    signed = value;\n}\n\nmsg.payload = signed;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 400,
+        "wires": [
+            [
+                "e51dbaf0f6f85505"
+            ]
+        ]
+    },
+    {
+        "id": "8cef3ad234c366c2",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Unit (1)",
+        "func": "let raw = msg.payload;\n\n// unit = 0.1 kw\nlet value = raw *1;\n\n// Create payload object properly\nmsg.payload = value\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 160,
+        "wires": [
+            [
+                "6a4bae8d4d224497"
+            ]
+        ]
+    },
+    {
+        "id": "b2bcb9d7a8bd835b",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Datatype (String)",
+        "func": "let registers = msg.payload;\nlet text = \"\";\n\n// string\nfor (let i = 0; i < registers.length; i++) {\n    let highByte = (registers[i] >> 8) & 0xFF;\n    let lowByte = registers[i] & 0xFF;\n\n    text += String.fromCharCode(highByte);\n    text += String.fromCharCode(lowByte);\n}\n\n// remove null characters\ntext = text.replace(/\\0/g, \"\");\n\nmsg.payload = text;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 1300,
+        "wires": [
+            [
+                "488071b4b5e2b58b"
+            ]
+        ]
+    },
+    {
+        "id": "f3694d3771dfa808",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Datatype (Boolean)",
+        "func": "let value = msg.payload[0];\nlet booleanValue;\n\n// boolean\nbooleanValue = Boolean(value);\n\nmsg.payload = booleanValue;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 1500,
+        "wires": [
+            [
+                "23f8789917d1d885"
+            ]
+        ]
+    },
+    {
+        "id": "73e7e2be07dc9f6e",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Datatype (Uint16)",
+        "func": "let value = msg.payload[0];\nlet unsigned;\n\n// uint16\nunsigned = value;\n\nmsg.payload = unsigned;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 160,
+        "wires": [
+            [
+                "8cef3ad234c366c2"
+            ]
+        ]
+    },
+    {
+        "id": "6a4bae8d4d224497",
+        "type": "debug",
+        "z": "5934aa8c809abdf3",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "1de1a8724648c993",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "-100",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "109",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 340,
+        "wires": [
+            [
+                "11229fe63d5871d8"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "e51dbaf0f6f85505",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Unit (1)",
+        "func": "let raw = msg.payload;\n\n// unit = 0.1 kw\nlet value = raw *1;\n\n// Create payload object properly\nmsg.payload = value\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 400,
+        "wires": [
+            [
+                "a615a98f73a546cc"
+            ]
+        ]
+    },
+    {
+        "id": "a615a98f73a546cc",
+        "type": "debug",
+        "z": "5934aa8c809abdf3",
+        "name": "debug 2",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "7405b7ed5b12d3de",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "65000",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "100",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 160,
+        "wires": [
+            [
+                "73e7e2be07dc9f6e"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "9af1d923ba9dc13c",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "0",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "101",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 200,
+        "wires": [
+            [
+                "73e7e2be07dc9f6e"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "00479a87181bc8e8",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "32768",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "102",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 240,
+        "wires": [
+            [
+                "73e7e2be07dc9f6e"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "841a8ce3047d6571",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "32767",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "110",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 380,
+        "wires": [
+            [
+                "11229fe63d5871d8"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "f64099ef3631a192",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "-32767",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "111",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 420,
+        "wires": [
+            [
+                "11229fe63d5871d8"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "e67da7f232f15141",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "100",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "112",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 460,
+        "wires": [
+            [
+                "11229fe63d5871d8"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "10c2c1642565ab7f",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Datatype (int32)",
+        "func": "let high = msg.payload[0];\nlet low = msg.payload[1];\n\nlet uint32 = high * 65536 + low;\nlet signed;\n\n// int32 sign fix\nif (uint32 > 2147483647) {\n    signed = uint32 - 4294967296;\n} else {\n    signed = uint32;\n}\n\nmsg.payload = signed;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 620,
+        "wires": [
+            [
+                "81893ea2e8665ca2"
+            ]
+        ]
+    },
+    {
+        "id": "efdd116d92bfdcdf",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "123456789",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "199",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 370,
+        "y": 560,
+        "wires": [
+            [
+                "10c2c1642565ab7f"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "81893ea2e8665ca2",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Unit (1)",
+        "func": "let raw = msg.payload;\n\n// unit = 0.1 kw\nlet value = raw *1;\n\n// Create payload object properly\nmsg.payload = value\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 620,
+        "wires": [
+            [
+                "62f76299b0b3850b"
+            ]
+        ]
+    },
+    {
+        "id": "62f76299b0b3850b",
+        "type": "debug",
+        "z": "5934aa8c809abdf3",
+        "name": "debug 4",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "bd91ebfcdc1279e5",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "-100",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "201",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 600,
+        "wires": [
+            [
+                "10c2c1642565ab7f"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "1b866a32d607e9cd",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "1000000",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "203",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 360,
+        "y": 640,
+        "wires": [
+            [
+                "10c2c1642565ab7f"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "e8a612b8c5293755",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "-2000000",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "205",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 360,
+        "y": 680,
+        "wires": [
+            [
+                "10c2c1642565ab7f"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "47756a2070aa3225",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Datatype (Uint32)",
+        "func": "let high = msg.payload[0];\n\nlet low = msg.payload[1];\n\nlet unsigned;\n\n// uint32\n\nunsigned = (high * 65536) + low;\n\nmsg.payload = unsigned;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 840,
+        "wires": [
+            [
+                "77219ba4858958dc"
+            ]
+        ]
+    },
+    {
+        "id": "d7ec5f078034e7e2",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "4000000000",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "299",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 370,
+        "y": 780,
+        "wires": [
+            [
+                "47756a2070aa3225"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "77219ba4858958dc",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Unit (1)",
+        "func": "let raw = msg.payload;\n\n// unit = 0.1 kw\nlet value = raw *1;\n\n// Create payload object properly\nmsg.payload = value\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 840,
+        "wires": [
+            [
+                "9670b8ae1dcd1055"
+            ]
+        ]
+    },
+    {
+        "id": "9670b8ae1dcd1055",
+        "type": "debug",
+        "z": "5934aa8c809abdf3",
+        "name": "debug 3",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 840,
+        "wires": []
+    },
+    {
+        "id": "8a70609b8b7215c1",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "86400",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "301",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 820,
+        "wires": [
+            [
+                "47756a2070aa3225"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "a177fc34e1b1ca5b",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "65536",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "303",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 860,
+        "wires": [
+            [
+                "47756a2070aa3225"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "96eb3327063a1d1c",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "12345678",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "305",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 360,
+        "y": 900,
+        "wires": [
+            [
+                "47756a2070aa3225"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "91c7822b3274c1e6",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Datatype (Float32)",
+        "func": "let high = msg.payload[0];\nlet low = msg.payload[1];\nlet value;\n\n// float32\nlet buffer = Buffer.alloc(4);\n\nbuffer.writeUInt16BE(high, 0);\nbuffer.writeUInt16BE(low, 2);\n\nvalue = buffer.readFloatBE(0);\n\nmsg.payload = value;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 1060,
+        "wires": [
+            [
+                "c12b24855ef8c8b8"
+            ]
+        ]
+    },
+    {
+        "id": "7c84536f6faae87c",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "75.5",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "399",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1000,
+        "wires": [
+            [
+                "91c7822b3274c1e6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "c12b24855ef8c8b8",
+        "type": "function",
+        "z": "5934aa8c809abdf3",
+        "name": "Unit (1)",
+        "func": "let raw = msg.payload;\n\n// unit = 0.1 kw\nlet value = raw *1;\n\n// Create payload object properly\nmsg.payload = value\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 820,
+        "y": 1060,
+        "wires": [
+            [
+                "d7460b0d6a97a662"
+            ]
+        ]
+    },
+    {
+        "id": "d7460b0d6a97a662",
+        "type": "debug",
+        "z": "5934aa8c809abdf3",
+        "name": "debug 5",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 1060,
+        "wires": []
+    },
+    {
+        "id": "ed1a8ea2741381ed",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "3.14159",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "401",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 360,
+        "y": 1040,
+        "wires": [
+            [
+                "91c7822b3274c1e6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "8892bf462fe8121f",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "-25.75",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "403",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1080,
+        "wires": [
+            [
+                "91c7822b3274c1e6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "3aba2b64d4397182",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "100.123",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "405",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 360,
+        "y": 1120,
+        "wires": [
+            [
+                "91c7822b3274c1e6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "252e7ba56eca9832",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "0.001",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "408",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1160,
+        "wires": [
+            [
+                "91c7822b3274c1e6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "6c6148908757f812",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "PU",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "499",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1260,
+        "wires": [
+            [
+                "b2bcb9d7a8bd835b"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "93c2ddccd3298743",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "MP",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "500",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1300,
+        "wires": [
+            [
+                "b2bcb9d7a8bd835b"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "109fd3b143aae8d4",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "-0",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "501",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1340,
+        "wires": [
+            [
+                "b2bcb9d7a8bd835b"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "3752605e0dad0632",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "1\\\\0",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "502",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1380,
+        "wires": [
+            [
+                "b2bcb9d7a8bd835b"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "488071b4b5e2b58b",
+        "type": "debug",
+        "z": "5934aa8c809abdf3",
+        "name": "debug 6",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 1300,
+        "wires": []
+    },
+    {
+        "id": "5d196177b55f5f4a",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "1",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "Coil",
+        "adr": "0",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1480,
+        "wires": [
+            [
+                "f3694d3771dfa808"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "59fda58276a880a2",
+        "type": "modbus-read",
+        "z": "5934aa8c809abdf3",
+        "name": "0",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "Coil",
+        "adr": "1",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 350,
+        "y": 1520,
+        "wires": [
+            [
+                "f3694d3771dfa808"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "23f8789917d1d885",
+        "type": "debug",
+        "z": "5934aa8c809abdf3",
+        "name": "debug 7",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "1723a45b8b0cd01b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 420,
+        "wires": [
+            [
+                "7ddeaf8a8d30f811"
+            ]
+        ]
+    },
+    {
+        "id": "7ddeaf8a8d30f811",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1510,
+        "y": 480,
+        "wires": [
+            [
+                "32554d30bf607d0e"
+            ]
+        ]
+    },
+    {
+        "id": "d5411ac98641195b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 480,
+        "wires": [
+            [
+                "7ddeaf8a8d30f811",
+                "6fedd9de0b2e2518"
+            ]
+        ]
+    },
+    {
+        "id": "32554d30bf607d0e",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1680,
+        "y": 480,
+        "wires": [
+            [
+                "dfb76807ef69c86d"
+            ]
+        ]
+    },
+    {
+        "id": "dfb76807ef69c86d",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1850,
+        "y": 480,
+        "wires": [
+            [],
+            [
+                "d5411ac98641195b"
+            ]
+        ]
+    },
+    {
+        "id": "6fedd9de0b2e2518",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "Int16",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "109",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1170,
+        "y": 420,
+        "wires": [
+            [],
+            [
+                "1723a45b8b0cd01b"
+            ]
+        ]
+    },
+    {
+        "id": "019101cf69f50351",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 480,
+        "wires": [
+            [
+                "d5411ac98641195b"
+            ]
+        ]
+    },
+    {
+        "id": "17daacad59341770",
+        "type": "modbus-read",
+        "z": "eb7a4127d421b771",
+        "name": "Int16",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "109",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 1170,
+        "y": 560,
+        "wires": [
+            [
+                "19fe5925323c5ae6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "f7ccd0522b6426e1",
+        "type": "debug",
+        "z": "eb7a4127d421b771",
+        "name": "debug 10",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1620,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "dfd2ff12fd764573",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 860,
+        "wires": [
+            [
+                "7fb36840fde7a7ce"
+            ]
+        ]
+    },
+    {
+        "id": "7fb36840fde7a7ce",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1510,
+        "y": 920,
+        "wires": [
+            [
+                "bdbf96bb0e31f8ac"
+            ]
+        ]
+    },
+    {
+        "id": "9007fa971a834e11",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 920,
+        "wires": [
+            [
+                "7fb36840fde7a7ce",
+                "5d4d87d4db4d604f"
+            ]
+        ]
+    },
+    {
+        "id": "bdbf96bb0e31f8ac",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1680,
+        "y": 920,
+        "wires": [
+            [
+                "f4eac6146415456b"
+            ]
+        ]
+    },
+    {
+        "id": "f4eac6146415456b",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1850,
+        "y": 920,
+        "wires": [
+            [],
+            [
+                "9007fa971a834e11"
+            ]
+        ]
+    },
+    {
+        "id": "5d4d87d4db4d604f",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "INT32 - high",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "200",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1170,
+        "y": 860,
+        "wires": [
+            [],
+            [
+                "dfd2ff12fd764573"
+            ]
+        ]
+    },
+    {
+        "id": "3e751d4d31f5803b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 920,
+        "wires": [
+            [
+                "9007fa971a834e11"
+            ]
+        ]
+    },
+    {
+        "id": "d09b9d1830fc801c",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 740,
+        "wires": [
+            [
+                "c8528a66b77be370"
+            ]
+        ]
+    },
+    {
+        "id": "c8528a66b77be370",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1510,
+        "y": 800,
+        "wires": [
+            [
+                "fbdcefa41656108b"
+            ]
+        ]
+    },
+    {
+        "id": "1df4bbbef5f43ecd",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 800,
+        "wires": [
+            [
+                "c8528a66b77be370",
+                "ecdcbe8c8055f88e"
+            ]
+        ]
+    },
+    {
+        "id": "fbdcefa41656108b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1680,
+        "y": 800,
+        "wires": [
+            [
+                "5494b10a19a8ddfa"
+            ]
+        ]
+    },
+    {
+        "id": "5494b10a19a8ddfa",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1850,
+        "y": 800,
+        "wires": [
+            [],
+            [
+                "1df4bbbef5f43ecd"
+            ]
+        ]
+    },
+    {
+        "id": "ecdcbe8c8055f88e",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "INT32 - low",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "199",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1170,
+        "y": 740,
+        "wires": [
+            [],
+            [
+                "d09b9d1830fc801c"
+            ]
+        ]
+    },
+    {
+        "id": "1bd8a173a9b68e5d",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 800,
+        "wires": [
+            [
+                "1df4bbbef5f43ecd"
+            ]
+        ]
+    },
+    {
+        "id": "f4a620d484bbaf78",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Datatype (int32)",
+        "func": "let high = msg.payload[0];\nlet low = msg.payload[1];\n\nlet uint32 = high * 65536 + low;\nlet signed;\n\n// int32 sign fix\nif (uint32 > 2147483647) {\n    signed = uint32 - 4294967296;\n} else {\n    signed = uint32;\n}\n\nmsg.payload = signed;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1400,
+        "y": 1020,
+        "wires": [
+            [
+                "61fe9dc7d21cbe60"
+            ]
+        ]
+    },
+    {
+        "id": "33656f02e0296689",
+        "type": "modbus-read",
+        "z": "eb7a4127d421b771",
+        "name": "INT32",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "199",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 1170,
+        "y": 1020,
+        "wires": [
+            [
+                "f4a620d484bbaf78"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "61fe9dc7d21cbe60",
+        "type": "debug",
+        "z": "eb7a4127d421b771",
+        "name": "debug 9",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1640,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "15cf675a95db212a",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "123456789",
+        "payloadType": "num",
+        "x": 130,
+        "y": 860,
+        "wires": [
+            [
+                "cd621a19e28a18cb"
+            ]
+        ]
+    },
+    {
+        "id": "cd621a19e28a18cb",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Int32 to 2x UInt16 registers",
+        "func": "let value = Number(msg.payload);\n\n// validate int32 range\n\nif (value < -2147483648 || value > 2147483647) {\n\n    node.error(\"Value out of Int32 range\", msg);\n\n    return null;\n\n}\n\n// Convert signed int32 to unsigned 32-bit\n\nlet uint32 = value >>> 0;\n\n// Split into 16-bit registers\n\nlet low = uint32 & 0xFFFF;\n\nlet high = (uint32 >>> 16) & 0xFFFF;\n\n// Modbus write order: low, high\n\nmsg.payload = [high, low];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 860,
+        "wires": [
+            [
+                "0eef35b0601e4c96",
+                "c9f06d5d9f15ea25"
+            ]
+        ]
+    },
+    {
+        "id": "0eef35b0601e4c96",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "high",
+        "func": "msg.payload = msg.payload[0]\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 820,
+        "wires": [
+            [
+                "1bd8a173a9b68e5d"
+            ]
+        ]
+    },
+    {
+        "id": "c9f06d5d9f15ea25",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "low",
+        "func": "msg.payload = msg.payload[1]\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 900,
+        "wires": [
+            [
+                "3e751d4d31f5803b"
+            ]
+        ]
+    },
+    {
+        "id": "cbcfa72766ebb20e",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "1000000",
+        "payloadType": "num",
+        "x": 140,
+        "y": 920,
+        "wires": [
+            [
+                "cd621a19e28a18cb"
+            ]
+        ]
+    },
+    {
+        "id": "f57ea7f018f9452f",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Int16 register",
+        "func": "let value = Number(msg.payload);\n\n// validate int16 range\n\nif (!Number.isInteger(value) || value < -32768 || value > 32767) {\n\n    node.error(\"Value out of Int16 range: \" + msg.payload, msg);\n\n    return null;\n\n}\n\n// Convert signed int16 to unsigned 16-bit representation\n\nlet register = value & 0xFFFF;\n\nmsg.payload = [register];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 480,
+        "wires": [
+            [
+                "019101cf69f50351"
+            ]
+        ]
+    },
+    {
+        "id": "19fe5925323c5ae6",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Datatype (int16)",
+        "func": "let value = msg.payload[0];\nlet signed;\n\n// int16 sign fix\nif (value > 32767) {\n    signed = value - 65536;\n} else {\n    signed = value;\n}\n\nmsg.payload = signed;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1400,
+        "y": 560,
+        "wires": [
+            [
+                "f7ccd0522b6426e1"
+            ]
+        ]
+    },
+    {
+        "id": "cdd9578e0427a94d",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "-10",
+        "payloadType": "num",
+        "x": 110,
+        "y": 480,
+        "wires": [
+            [
+                "f57ea7f018f9452f"
+            ]
+        ]
+    },
+    {
+        "id": "a6a2a1ece77ed872",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "10",
+        "payloadType": "num",
+        "x": 110,
+        "y": 540,
+        "wires": [
+            [
+                "f57ea7f018f9452f"
+            ]
+        ]
+    },
+    {
+        "id": "3f5712ce608a7a76",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "UInt16",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "99",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1180,
+        "y": 120,
+        "wires": [
+            [],
+            [
+                "32457a9d66c29152"
+            ]
+        ]
+    },
+    {
+        "id": "32457a9d66c29152",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 120,
+        "wires": [
+            [
+                "60a61175395dc9a5"
+            ]
+        ]
+    },
+    {
+        "id": "60a61175395dc9a5",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1510,
+        "y": 180,
+        "wires": [
+            [
+                "8e022642670ac208"
+            ]
+        ]
+    },
+    {
+        "id": "998bfd0281d9b19b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 180,
+        "wires": [
+            [
+                "3f5712ce608a7a76",
+                "60a61175395dc9a5"
+            ]
+        ]
+    },
+    {
+        "id": "8e022642670ac208",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1680,
+        "y": 180,
+        "wires": [
+            [
+                "6ab58e21719134a6"
+            ]
+        ]
+    },
+    {
+        "id": "6ab58e21719134a6",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1850,
+        "y": 180,
+        "wires": [
+            [],
+            [
+                "998bfd0281d9b19b"
+            ]
+        ]
+    },
+    {
+        "id": "acbdd552c52e9ff6",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 180,
+        "wires": [
+            [
+                "998bfd0281d9b19b"
+            ]
+        ]
+    },
+    {
+        "id": "44fb2ea05c247cd0",
+        "type": "modbus-read",
+        "z": "eb7a4127d421b771",
+        "name": "UInt16",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "99",
+        "quantity": "1",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 1180,
+        "y": 260,
+        "wires": [
+            [
+                "2278346925da2fa4"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "44d4c61926f3db7d",
+        "type": "debug",
+        "z": "eb7a4127d421b771",
+        "name": "debug 8",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1620,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "3497b39c991c1dcf",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "-10",
+        "payloadType": "num",
+        "x": 110,
+        "y": 180,
+        "wires": [
+            [
+                "acbdd552c52e9ff6"
+            ]
+        ]
+    },
+    {
+        "id": "2278346925da2fa4",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Datatype (Uint16)",
+        "func": "let value = msg.payload[0];\nlet unsigned;\n\n// uint16\nunsigned = value;\n\nmsg.payload = unsigned;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1390,
+        "y": 260,
+        "wires": [
+            [
+                "44d4c61926f3db7d"
+            ]
+        ]
+    },
+    {
+        "id": "c01901cc9285794e",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "-1000000",
+        "payloadType": "num",
+        "x": 130,
+        "y": 980,
+        "wires": [
+            [
+                "cd621a19e28a18cb"
+            ]
+        ]
+    },
+    {
+        "id": "a520a86d153db392",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 1320,
+        "wires": [
+            [
+                "0493c41d373a58f7"
+            ]
+        ]
+    },
+    {
+        "id": "0493c41d373a58f7",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1510,
+        "y": 1380,
+        "wires": [
+            [
+                "c18211ec7eadd9f4"
+            ]
+        ]
+    },
+    {
+        "id": "88837b31f2fd0155",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 1380,
+        "wires": [
+            [
+                "0493c41d373a58f7",
+                "13c713d1f3d8b53d"
+            ]
+        ]
+    },
+    {
+        "id": "c18211ec7eadd9f4",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1680,
+        "y": 1380,
+        "wires": [
+            [
+                "8f5c894509459391"
+            ]
+        ]
+    },
+    {
+        "id": "8f5c894509459391",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1850,
+        "y": 1380,
+        "wires": [
+            [],
+            [
+                "88837b31f2fd0155"
+            ]
+        ]
+    },
+    {
+        "id": "13c713d1f3d8b53d",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "UINT32 - low",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "300",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1150,
+        "y": 1320,
+        "wires": [
+            [],
+            [
+                "a520a86d153db392"
+            ]
+        ]
+    },
+    {
+        "id": "317b5d51266cbd37",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 1380,
+        "wires": [
+            [
+                "88837b31f2fd0155"
+            ]
+        ]
+    },
+    {
+        "id": "f9a5a2c32ae495fb",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1340,
+        "y": 1200,
+        "wires": [
+            [
+                "3f1ebecc486e0184"
+            ]
+        ]
+    },
+    {
+        "id": "3f1ebecc486e0184",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1510,
+        "y": 1260,
+        "wires": [
+            [
+                "c53775fa5b4653e7"
+            ]
+        ]
+    },
+    {
+        "id": "5f3212231539480b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 1260,
+        "wires": [
+            [
+                "3f1ebecc486e0184",
+                "bc33177dd554d20f"
+            ]
+        ]
+    },
+    {
+        "id": "c53775fa5b4653e7",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1680,
+        "y": 1260,
+        "wires": [
+            [
+                "b88da68cb0d53c56"
+            ]
+        ]
+    },
+    {
+        "id": "b88da68cb0d53c56",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1850,
+        "y": 1260,
+        "wires": [
+            [],
+            [
+                "5f3212231539480b"
+            ]
+        ]
+    },
+    {
+        "id": "bc33177dd554d20f",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "UINT32 - high",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "299",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1150,
+        "y": 1200,
+        "wires": [
+            [],
+            [
+                "f9a5a2c32ae495fb"
+            ]
+        ]
+    },
+    {
+        "id": "5f59d818e196f050",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 760,
+        "y": 1260,
+        "wires": [
+            [
+                "5f3212231539480b"
+            ]
+        ]
+    },
+    {
+        "id": "89548c7747d90b9d",
+        "type": "modbus-read",
+        "z": "eb7a4127d421b771",
+        "name": "UINT32",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "299",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 1180,
+        "y": 1480,
+        "wires": [
+            [
+                "68a4ec8a890c04a7"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "189c2489c11f3a6d",
+        "type": "debug",
+        "z": "eb7a4127d421b771",
+        "name": "debug 11",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1640,
+        "y": 1480,
+        "wires": []
+    },
+    {
+        "id": "4e3832d1eb525a81",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "4000000000",
+        "payloadType": "num",
+        "x": 110,
+        "y": 1320,
+        "wires": [
+            [
+                "d98bc69c333f4930"
+            ]
+        ]
+    },
+    {
+        "id": "33d75111183e035b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "high",
+        "func": "msg.payload = msg.payload[0]\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 1280,
+        "wires": [
+            [
+                "5f59d818e196f050"
+            ]
+        ]
+    },
+    {
+        "id": "d9311cb04a91d328",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "low",
+        "func": "msg.payload = msg.payload[1]\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 1360,
+        "wires": [
+            [
+                "317b5d51266cbd37"
+            ]
+        ]
+    },
+    {
+        "id": "9da8c21114a1c213",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "1000000",
+        "payloadType": "num",
+        "x": 120,
+        "y": 1380,
+        "wires": [
+            [
+                "d98bc69c333f4930"
+            ]
+        ]
+    },
+    {
+        "id": "68a4ec8a890c04a7",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Datatype (Uint32)",
+        "func": "let high = msg.payload[0];\n\nlet low = msg.payload[1];\n\nlet unsigned;\n\n// uint32\n\nunsigned = (high * 65536) + low;\n\nmsg.payload = unsigned;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1390,
+        "y": 1480,
+        "wires": [
+            [
+                "189c2489c11f3a6d"
+            ]
+        ]
+    },
+    {
+        "id": "d98bc69c333f4930",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "UInt32 to 2x UInt16 registers",
+        "func": "let value = Number(msg.payload);\n\n// validate uint32 range\n\nif (!Number.isInteger(value) || value < 0 || value > 4294967295) {\n\n    node.error(\"Value out of UInt32 range: \" + msg.payload, msg);\n\n    return null;\n\n}\n\n// Convert to UInt32\n\nlet uint32 = value >>> 0;\n\n// Split into 16-bit registers\n\nlet low = uint32 & 0xFFFF;\n\nlet high = (uint32 >>> 16) & 0xFFFF;\n\n// Modbus write order: Low word, High word\n\nmsg.payload = [high, low];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 1320,
+        "wires": [
+            [
+                "33d75111183e035b",
+                "d9311cb04a91d328"
+            ]
+        ]
+    },
+    {
+        "id": "8391403c8744a576",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1360,
+        "y": 1780,
+        "wires": [
+            [
+                "656584393ef685d9"
+            ]
+        ]
+    },
+    {
+        "id": "656584393ef685d9",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1530,
+        "y": 1840,
+        "wires": [
+            [
+                "3a97343fe8837995"
+            ]
+        ]
+    },
+    {
+        "id": "88b140f3f19c764b",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 1840,
+        "wires": [
+            [
+                "656584393ef685d9",
+                "ade23f0b971b0f49"
+            ]
+        ]
+    },
+    {
+        "id": "3a97343fe8837995",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1700,
+        "y": 1840,
+        "wires": [
+            [
+                "3a99a81e71d43faa"
+            ]
+        ]
+    },
+    {
+        "id": "3a99a81e71d43faa",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1870,
+        "y": 1840,
+        "wires": [
+            [],
+            [
+                "88b140f3f19c764b"
+            ]
+        ]
+    },
+    {
+        "id": "ade23f0b971b0f49",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "Float32 - low",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "400",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1170,
+        "y": 1780,
+        "wires": [
+            [],
+            [
+                "8391403c8744a576"
+            ]
+        ]
+    },
+    {
+        "id": "4a0aceb82ea36669",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 1840,
+        "wires": [
+            [
+                "88b140f3f19c764b"
+            ]
+        ]
+    },
+    {
+        "id": "82824ae767ea61ce",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "new value",
+        "func": "msg.payload = msg.payload.value\nmsg.topic = 'new_value'\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1360,
+        "y": 1660,
+        "wires": [
+            [
+                "de3242b01685126a"
+            ]
+        ]
+    },
+    {
+        "id": "de3242b01685126a",
+        "type": "join",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 1530,
+        "y": 1720,
+        "wires": [
+            [
+                "280d41327f246ab3"
+            ]
+        ]
+    },
+    {
+        "id": "9b92f123d8438f8a",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "command",
+        "func": "let command = msg.payload\n\nmsg.payload = command\nmsg.topic = 'command'\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 1720,
+        "wires": [
+            [
+                "de3242b01685126a",
+                "fd0c6d724b8b2255"
+            ]
+        ]
+    },
+    {
+        "id": "280d41327f246ab3",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Success",
+        "func": "let command = msg.payload.command;\nlet new_value = msg.payload.new_value;\n\n// compare\nmsg.payload = (command === new_value);\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1700,
+        "y": 1720,
+        "wires": [
+            [
+                "98f2b9abbb49772c"
+            ]
+        ]
+    },
+    {
+        "id": "98f2b9abbb49772c",
+        "type": "switch",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "1",
+                "vt": "num"
+            },
+            {
+                "t": "eq",
+                "v": "0",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 1870,
+        "y": 1720,
+        "wires": [
+            [],
+            [
+                "9b92f123d8438f8a"
+            ]
+        ]
+    },
+    {
+        "id": "fd0c6d724b8b2255",
+        "type": "modbus-write",
+        "z": "eb7a4127d421b771",
+        "name": "Float32 - high",
+        "showStatusActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "399",
+        "quantity": "1",
+        "server": "424c695ca379fe64",
+        "emptyMsgOnFail": false,
+        "keepMsgProperties": false,
+        "delayOnStart": false,
+        "startDelayTime": "",
+        "x": 1170,
+        "y": 1660,
+        "wires": [
+            [],
+            [
+                "82824ae767ea61ce"
+            ]
+        ]
+    },
+    {
+        "id": "fe86be2100815d1f",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "round 0",
+        "func": "msg.payload = Math.round(msg.payload);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 1720,
+        "wires": [
+            [
+                "9b92f123d8438f8a"
+            ]
+        ]
+    },
+    {
+        "id": "64caf9515d478db8",
+        "type": "modbus-read",
+        "z": "eb7a4127d421b771",
+        "name": "Float32",
+        "topic": "",
+        "showStatusActivities": false,
+        "logIOActivities": false,
+        "showErrors": false,
+        "showWarnings": true,
+        "unitid": "",
+        "dataType": "HoldingRegister",
+        "adr": "399",
+        "quantity": "2",
+        "rate": "5",
+        "rateUnit": "s",
+        "delayOnStart": false,
+        "enableDeformedMessages": false,
+        "startDelayTime": "",
+        "server": "424c695ca379fe64",
+        "useIOFile": false,
+        "ioFile": "",
+        "useIOForPayload": false,
+        "emptyMsgOnFail": false,
+        "x": 1180,
+        "y": 1940,
+        "wires": [
+            [
+                "2766c61da763c936"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "ded9982baad68a4a",
+        "type": "debug",
+        "z": "eb7a4127d421b771",
+        "name": "debug 12",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1640,
+        "y": 1940,
+        "wires": []
+    },
+    {
+        "id": "e27fc541dd3fc58c",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "17.5",
+        "payloadType": "num",
+        "x": 110,
+        "y": 1780,
+        "wires": [
+            [
+                "5ce6d465885b2cf6"
+            ]
+        ]
+    },
+    {
+        "id": "69e11104545c8143",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "high",
+        "func": "msg.payload = msg.payload[0]\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 1740,
+        "wires": [
+            [
+                "fe86be2100815d1f"
+            ]
+        ]
+    },
+    {
+        "id": "f5dd89035f9b9a5f",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "low",
+        "func": "msg.payload = msg.payload[1]\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 610,
+        "y": 1820,
+        "wires": [
+            [
+                "4a0aceb82ea36669"
+            ]
+        ]
+    },
+    {
+        "id": "5ce6d465885b2cf6",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Float32 to 2x UInt16 registers",
+        "func": "let value = Number(msg.payload);\n\nif (!Number.isFinite(value)) {\n    node.error(\"Invalid Float32 value: \" + msg.payload, msg);\n    return null;\n}\n\n// Create 4 bytes for Float32\nlet buffer = Buffer.alloc(4);\n\n// Write Float32 as Big Endian\nbuffer.writeFloatBE(value, 0);\n\n// Split into two 16-bit words\nlet high = buffer.readUInt16BE(0);\nlet low = buffer.readUInt16BE(2);\n\n// Modbus word order: Low, High\nmsg.payload = [high, low];\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 1780,
+        "wires": [
+            [
+                "69e11104545c8143",
+                "f5dd89035f9b9a5f"
+            ]
+        ]
+    },
+    {
+        "id": "2766c61da763c936",
+        "type": "function",
+        "z": "eb7a4127d421b771",
+        "name": "Datatype (Float32)",
+        "func": "let high = msg.payload[0];\nlet low = msg.payload[1];\nlet value;\n\n// float32\nlet buffer = Buffer.alloc(4);\n\nbuffer.writeUInt16BE(high, 0);\nbuffer.writeUInt16BE(low, 2);\n\nvalue = buffer.readFloatBE(0);\n\nmsg.payload = value;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1390,
+        "y": 1940,
+        "wires": [
+            [
+                "ded9982baad68a4a"
+            ]
+        ]
+    },
+    {
+        "id": "13b27910300a6f3c",
+        "type": "inject",
+        "z": "eb7a4127d421b771",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "0.0001",
+        "payloadType": "num",
+        "x": 120,
+        "y": 1840,
+        "wires": [
+            [
+                "5ce6d465885b2cf6"
+            ]
+        ]
+    }
+]

@@ -1,0 +1,117 @@
+{
+    "server": {
+        "listenerAddress": "0.0.0.0",
+        "listenerPort": 5020,
+        "tlsParams": {
+            "description": "TLS disabled for simulator",
+            "privateKey": null,
+            "certificate": null
+        },
+        "logging": {
+            "format": "%(asctime)s %(levelname)-8s %(message)s",
+            "logLevel": "info",
+            "logFile": "server.log",
+            "consoleLog": true
+        }
+    },
+    "registers": {
+        "description": "Modbus TCP simulator - data type test bench. See modbus-data-types.pdf for decoding guide.",
+        "zeroMode": false,
+        "initializeUndefinedRegisters": true,
+        "discreteInput": {
+            "1": {"value": 1, "description": "DI 1 - emergency stop OK"},
+            "2": {"value": 0, "description": "DI 2 - level low"},
+            "3": {"value": 1, "description": "DI 3 - door closed"}
+        },
+        "coils": {
+            "1": {"value": 1, "description": "Coil 1 - Pump1 run command"},
+            "2": {"value": 0, "description": "Coil 2 - Pump2 run command"},
+            "3": {"value": 1, "description": "Coil 3 - Valve A open"},
+            "4": {"value": 0, "description": "Coil 4 - Alarm reset"},
+            "5": {"value": 1, "description": "Coil 5 - Auto mode"},
+            "6": {"value": 0, "description": "Coil 6 - Manual override"}
+        },
+        "holdingRegister": {
+            "100": {"value": 12345, "description": "UINT16 - simple counter (0-65535) → decoded: 12,345"},
+            "101": {"value": 65000, "description": "UINT16 - near-max example → decoded: 65,000"},
+            "102": {"value": 0, "description": "UINT16 - zero → decoded: 0"},
+            "103": {"value": 32768, "description": "UINT16 - 0x8000 (also = -32768 if read as INT16) → decoded: 32,768 (UINT16) / -32,768 (INT16)"},
+
+            "110": {"value": 65436, "description": "INT16 - encoded -100 (0xFF9C, two's complement) → decoded: -100"},
+            "111": {"value": 32767, "description": "INT16 - max positive (0x7FFF = 32767) → decoded: 32,767"},
+            "112": {"value": 32768, "description": "INT16 - min negative (0x8000 = -32768) → decoded: -32,768"},
+            "113": {"value": 100, "description": "INT16 - positive 100 → decoded: 100"},
+
+            "200": {"value": 1883,  "description": "INT32 hi-word: 123456789 (ABCD, regs 200-201) → decoded: 123,456,789"},
+            "201": {"value": 52501, "description": "INT32 lo-word: 123456789"},
+            "202": {"value": 65535, "description": "INT32 hi-word: -100 (regs 202-203) → decoded: -100"},
+            "203": {"value": 65436, "description": "INT32 lo-word: -100"},
+            "204": {"value": 15,    "description": "INT32 hi-word: 1000000 (regs 204-205) → decoded: 1,000,000"},
+            "205": {"value": 16960, "description": "INT32 lo-word: 1000000"},
+            "206": {"value": 35018, "description": "INT32 hi-word: -2000000000 (regs 206-207) → decoded: -2,000,000,000"},
+            "207": {"value": 27648, "description": "INT32 lo-word: -2000000000"},
+
+            "300": {"value": 61035, "description": "UINT32 hi-word: 4000000000 (ABCD, regs 300-301) → decoded: 4,000,000,000"},
+            "301": {"value": 10240, "description": "UINT32 lo-word: 4000000000"},
+            "302": {"value": 1,     "description": "UINT32 hi-word: 86400 (seconds in a day, regs 302-303) → decoded: 86,400"},
+            "303": {"value": 20864, "description": "UINT32 lo-word: 86400"},
+            "304": {"value": 1,     "description": "UINT32 hi-word: 65536 (regs 304-305) → decoded: 65,536"},
+            "305": {"value": 0,     "description": "UINT32 lo-word: 65536"},
+            "306": {"value": 188,   "description": "UINT32 hi-word: 12345678 (regs 306-307) → decoded: 12,345,678"},
+            "307": {"value": 24910, "description": "UINT32 lo-word: 12345678"},
+
+            "400": {"value": 17047, "description": "FLOAT32 hi-word: 75.5 (IEEE754 ABCD, regs 400-401) → decoded: 75.5"},
+            "401": {"value": 0,     "description": "FLOAT32 lo-word: 75.5"},
+            "402": {"value": 16457, "description": "FLOAT32 hi-word: 3.14159 (regs 402-403) → decoded: 3.14159"},
+            "403": {"value": 4048,  "description": "FLOAT32 lo-word: 3.14159"},
+            "404": {"value": 49614, "description": "FLOAT32 hi-word: -25.75 (regs 404-405) → decoded: -25.75"},
+            "405": {"value": 0,     "description": "FLOAT32 lo-word: -25.75"},
+            "406": {"value": 17096, "description": "FLOAT32 hi-word: 100.123 (regs 406-407) → decoded: 100.123"},
+            "407": {"value": 16122, "description": "FLOAT32 lo-word: 100.123"},
+            "408": {"value": 14979, "description": "FLOAT32 hi-word: 0.001 (regs 408-409) → decoded: 0.001"},
+            "409": {"value": 4719,  "description": "FLOAT32 lo-word: 0.001"},
+
+            "500": {"value": 20565, "description": "STRING 'PUMP-01' regs 500-507 (8 regs, 2 chars/reg). Reg 500 = 'PU' → decoded: 'PUMP-01'"},
+            "501": {"value": 19792, "description": "STRING 'PUMP-01' = 'MP'"},
+            "502": {"value": 11568, "description": "STRING 'PUMP-01' = '-0'"},
+            "503": {"value": 12544, "description": "STRING 'PUMP-01' = '1\\0'"},
+            "504": {"value": 0, "description": "STRING padding"},
+            "505": {"value": 0, "description": "STRING padding"},
+            "506": {"value": 0, "description": "STRING padding"},
+            "507": {"value": 0, "description": "STRING padding"},
+
+            "510": {"value": 19791, "description": "STRING 'MOTOR-A' regs 510-517. Reg 510 = 'MO' → decoded: 'MOTOR-A'"},
+            "511": {"value": 21583, "description": "STRING 'MOTOR-A' = 'TO'"},
+            "512": {"value": 21037, "description": "STRING 'MOTOR-A' = 'R-'"},
+            "513": {"value": 16640, "description": "STRING 'MOTOR-A' = 'A\\0'"},
+            "514": {"value": 0, "description": "STRING padding"},
+            "515": {"value": 0, "description": "STRING padding"},
+            "516": {"value": 0, "description": "STRING padding"},
+            "517": {"value": 0, "description": "STRING padding"},
+
+            "520": {"value": 16999, "description": "STRING 'Bgrimm-AI' regs 520-535 (16 regs). Reg 520 = 'Bg' → decoded: 'Bgrimm-AI'"},
+            "521": {"value": 29289, "description": "STRING 'Bgrimm-AI' = 'ri'"},
+            "522": {"value": 28013, "description": "STRING 'Bgrimm-AI' = 'mm'"},
+            "523": {"value": 11585, "description": "STRING 'Bgrimm-AI' = '-A'"},
+            "524": {"value": 18688, "description": "STRING 'Bgrimm-AI' = 'I\\0'"},
+
+            "600": {"value": 16661, "description": "BIT-PACKED status word 0x4115. Bits set: 0,2,4,8,14 → decoded: 16,661"},
+            "601": {"value": 0, "description": "BIT-PACKED reserved → decoded: 0"},
+            "602": {"value": 65535, "description": "BIT-PACKED all bits set → decoded: 65,535"},
+
+            "700": {"value": 752, "description": "Engineering: temperature TT-101 x10 (75.2 degC)"},
+            "701": {"value": 348, "description": "Engineering: pressure PT-201 x10 (34.8 bar)"},
+            "702": {"value": 1240, "description": "Engineering: flow FT-301 (L/min)"},
+            "703": {"value": 1, "description": "Engineering: plant status (0=stop, 1=run, 2=fault)"},
+            "710": {"value": 50, "description": "Setpoint temperature (degC)"},
+            "711": {"value": 30, "description": "Setpoint pressure (bar)"}
+        },
+        "inputRegister": {
+            "1": {"value": 12345, "description": "Total runtime hours (UINT16)"},
+            "2": {"value": 47, "description": "Motor current (A)"},
+            "3": {"value": 230, "description": "Voltage L1-N (V)"},
+            "4": {"value": 231, "description": "Voltage L2-N (V)"},
+            "5": {"value": 229, "description": "Voltage L3-N (V)"}
+        }
+    }
+}
